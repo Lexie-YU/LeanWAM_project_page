@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeanWAM</title>
+<meta name="description" content="LeanWAM reduces the training cost of World Action Models with sparse depth routing.">
+<style>
+  :root {
+    --ink: #1a1a1a; --muted: #5b5a55; --line: #e3e1da; --bg: #ffffff; --soft: #f6f5f2;
+    --obs: #3d5a80; --act: #d08c2e; --fut: #8c1014;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.6;
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 17px; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+  header { text-align: center; padding: 64px 0 28px; }
+  h1 { font-size: clamp(34px, 6vw, 56px); line-height: 1.12; margin: 0 0 10px; letter-spacing: -0.01em; }
+  h1 .wm-lean { color: var(--fut); } h1 .wm-wam { color: var(--obs); }
+  h1 .sub { display: block; font-size: 0.5em; font-weight: 600; color: var(--muted); margin-top: 12px; letter-spacing: 0; }
+  .authors { font-size: 16px; margin: 22px 0 6px; }
+  .affil { color: var(--muted); font-size: 15px; }
+  .links { margin: 26px 0 0; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .btn { display: inline-block; padding: 9px 20px; border-radius: 999px; background: var(--ink); color: #fff;
+         text-decoration: none; font-weight: 600; font-size: 16px; }
+  .btn:hover { background: var(--obs); }
+  section { padding: 34px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 28px; margin: 0 0 14px; }
+  p { margin: 0 0 14px; }
+  .lead { font-size: 20px; text-align: center; max-width: 820px; margin: 0 auto 6px; }
+  figure { margin: 18px 0 0; }
+  figure img, video { width: 100%; height: auto; display: block; border-radius: 10px; }
+  figure.framed { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: #fff; }
+  figcaption { color: var(--muted); font-size: 15px; margin-top: 10px; text-align: center; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0 6px; }
+  .stat { background: var(--soft); border-radius: 12px; padding: 18px 14px; text-align: center; }
+  .stat b { display: block; font-size: 34px; line-height: 1.1; color: var(--obs); }
+  .stat span { color: var(--muted); font-size: 15px; }
+  .tokens { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 10px; }
+  .tokens li { padding: 10px 14px; border-radius: 10px; background: var(--soft); border-left: 5px solid var(--line); }
+  .tokens li.o { border-color: var(--obs); } .tokens li.a { border-color: var(--act); } .tokens li.f { border-color: var(--fut); }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 16px; min-width: 520px; }
+  th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: center; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { border-bottom: 2px solid var(--ink); }
+  tr.ours td { background: #eef2f7; font-weight: 600; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .grid3 figure { margin: 0; } .grid3 figcaption { color: var(--ink); font-weight: 600; margin-top: 8px; }
+  h3 { font-size: 19px; margin: 22px 0 10px; }
+  td.oursc { background: #eef2f7; font-weight: 600; }
+  .clip { background: var(--soft); border-radius: 10px; aspect-ratio: 4 / 3; display: flex; align-items: center;
+          justify-content: center; color: var(--muted); font-size: 15px; text-align: center; padding: 10px; }
+  pre { background: var(--soft); border-radius: 10px; padding: 16px; overflow-x: auto; font-size: 14px; line-height: 1.5; margin: 0; }
+  .todo { color: #b00020; font-weight: 700; }
+  footer { color: var(--muted); font-size: 14px; text-align: center; padding: 26px 0 44px; border-top: 1px solid var(--line); }
+  @media (max-width: 720px) { .stats, .grid3 { grid-template-columns: 1fr; } body { font-size: 16px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1><span class="wm-lean">Lean</span><span class="wm-wam">WAM</span><span class="sub">Lean Imagination for Efficient World Action Model Training</span></h1>
+  <div class="authors">Ruonan Yu<sup>1</sup>, Junyi Hu<sup>2</sup>, Zigeng Chen<sup>1</sup>, Zhenxiong Tan<sup>1</sup>, Heshuai Li<sup>2</sup>, Weihao Yu<sup>2</sup>, Songhua Liu<sup>3*</sup>, Xinchao Wang<sup>1*</sup></div>
+  <div class="affil"><sup>1</sup>National University of Singapore, <sup>2</sup>Peking University, <sup>3</sup>Shanghai Jiao Tong University    <sup>*</sup>Corresponding authors</div>
+  <div class="links">
+    <a class="btn" href="#">Paper</a>
+    <a class="btn" href="https://github.com/Lexie-YU/LeanWAM" target="_blank" rel="noopener">Code</a>
+    <a class="btn" href="https://huggingface.co/roseannelexie/LeanWAM" target="_blank" rel="noopener">Checkpoints</a>
+  </div>
+</header>
+
+<section>
+  <p class="lead">LeanWAM lowers the training cost of World Action Models by updating the future tokens in only a few backbone layers.</p>
+  <figure>
+    <video controls muted playsinline preload="metadata" src="static/videos/leanwam_method_demo.mp4"></video>
+  </figure>
+</section>
+
+<section>
+  <h2>Abstract</h2>
+  <p><span>World action models typically leverage pretrained video generation backbones to couple robot action prediction with future visual dynamics modeling, enabling policies to anticipate how the environment may evolve. Although WAMs differ in how predicted futures are used at inference, future visual prediction remains a common training objective that encourages the model to learn how the scene may evolve from the current observation. We argue that, since scene evolution is inferred from the current observation and the observation stream is already updated throughout the video backbone to support action prediction, future tokens can leverage its progressively refined representations through attention to predict future frames without being updated at every layer. However, existing WAMs largely inherit full-depth future-token processing from pretrained video generators, incurring substantial training cost. Building on this insight, we introduce LeanWAM, an efficient imagination framework that employs boundary-anchored sparse depth routing to enable asymmetric computation within a shared backbone. LeanWAM preserves the original video prediction objective and supervision while substantially reducing training cost. Experiments across three action-future coupling schemes, including joint prediction, inverse-dynamics modeling, and representation-only designs, on LIBERO, RoboTwin 2.0, and real-world robotic manipulation tasks show that LeanWAM can reduce the computational cost of training by up to 2.04x while improving task success.</span></p>
+</section>
+
+<section>
+  <h2>Sparse Depth Routing</h2>
+  <p>A World Action Model processes three kinds of tokens in one backbone. Existing WAMs send all of them through every layer. LeanWAM keeps the full depth only where it is needed:</p>
+  <ul class="tokens">
+    <li class="o"><b>Observation tokens</b> pass through all layers.</li>
+    <li class="a"><b>Action tokens</b> pass through all layers.</li>
+    <li class="f"><b>Future tokens</b> are updated only in the first two and the last three layers, and are carried unchanged in between.</li>
+  </ul>
+  <figure class="framed">
+    <img src="static/figures/method.png" alt="Full-depth WAM compared with LeanWAM sparse depth routing" loading="lazy">
+    <figcaption>Full-depth WAM (left) and LeanWAM (right). With <i>L</i> = 30 layers and <i>K</i> = 5 kept layers, the future tokens are updated in layers 0, 1, 27, 28 and 29.</figcaption>
+  </figure>
+  <p style="margin-top:16px">The route adds no parameters, keeps the training objective unchanged, and is the same at training and at inference. It applies to the Representation-Only, Joint and IDM paradigms.</p>
+</section>
+
+<section>
+  <h2>Why the Middle Layers Can Be Bypassed</h2>
+  <figure class="framed">
+    <img src="static/figures/analysis.png" alt="Analysis of attention, single-layer skipping and readout of the real future" loading="lazy">
+    <figcaption>(a) Attention between tokens. (b) Effect of letting the future tokens skip a single layer. (c) How well the real future can be read out from the tokens across layers.</figcaption>
+  </figure>
+  <p style="margin-top:16px">Letting the future tokens skip one of the middle layers barely changes the video loss, while the first and the last layers matter most. The information about the real future also emerges mainly in the last layers, and LeanWAM retains most of it.</p>
+</section>
+
+<section>
+  <h2>Training Cost</h2>
+  <div class="stats">
+    <div class="stat"><b>2.04&times;</b><span>lower training compute per step</span></div>
+    <div class="stat"><b>1.90&times;</b><span>lower training time per step</span></div>
+    <div class="stat"><b>1.73&times;</b><span>lower peak GPU memory</span></div>
+  </div>
+  <p style="text-align:center;color:var(--muted);font-size:15px">Largest reductions among the six settings below. Full depth and LeanWAM are measured with the same batch size and the same data pipeline.</p>
+  <figure class="framed">
+    <img src="static/figures/efficiency.png" alt="Training compute per step, training time per step and peak GPU memory, full depth compared with LeanWAM" loading="lazy">
+    <figcaption>Training compute per step, training time per step and peak GPU memory on LIBERO and RoboTwin 2.0.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>Results</h2>
+  <p>Success rates (%) of the three WAM paradigms at full depth and with LeanWAM. The full-depth results are those reported by Fast-WAM.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Paradigm</th><th>LIBERO (avg.)</th><th>RoboTwin 2.0 (clean)</th><th>RoboTwin 2.0 (randomized)</th></tr></thead>
+    <tbody>
+      <tr><td>Representation-Only</td><td>97.6</td><td>91.88</td><td>91.78</td></tr>
+      <tr class="ours"><td>+ LeanWAM</td><td>97.8</td><td>93.38</td><td>93.20</td></tr>
+      <tr><td>Joint</td><td>98.5</td><td>90.84</td><td>90.32</td></tr>
+      <tr class="ours"><td>+ LeanWAM</td><td>98.5</td><td>92.02</td><td>92.36</td></tr>
+      <tr><td>IDM</td><td>98.0</td><td>91.16</td><td>91.34</td></tr>
+      <tr class="ours"><td>+ LeanWAM</td><td>98.7</td><td>92.16</td><td>91.90</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>Real-World Experiments</h2>
+  <p>LeanWAM on a Franka Research 3 arm. Each model is evaluated over 25 trials per task; the table reports the number of successful trials.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Task</th><th>Representation-Only</th><th>+ LeanWAM</th></tr></thead>
+    <tbody>
+      <tr><td>Produce in Basket</td><td>25 / 25</td><td class="oursc">25 / 25</td></tr>
+      <tr><td>Block Stack</td><td>18 / 25</td><td class="oursc">16 / 25</td></tr>
+      <tr><td>Bracket Flip</td><td>13 / 25</td><td class="oursc">16 / 25</td></tr>
+      <tr><td>Total</td><td>56 / 75</td><td class="oursc">57 / 75</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p style="margin-top:22px">Rollouts of LeanWAM, three per task.</p>
+  <!-- Clips live in static/videos/. Each task: a heading and a row of clips; the row wraps automatically. -->
+  <h3>Produce in Basket</h3>
+  <div class="grid3">
+    <video autoplay muted loop playsinline preload="metadata" src="static/videos/real_produce_in_basket_1.mp4"></video>
+    <video autoplay muted loop playsinline preload="metadata" src="static/videos/real_produce_in_basket_2.mp4"></video>
+    <video autoplay muted loop playsinline preload="metadata" src="static/videos/real_produce_in_basket_3.mp4"></video>
+  </div>
+  <h3>Block Stack</h3>
+  <div class="grid3">
+    <video autoplay muted loop playsinline preload="metadata" src="static/videos/real_block_stack_1.mp4"></video>
+    <video autoplay muted loop playsinline preload="metadata" src="static/videos/real_block_stack_2.mp4"></video>
+    <video autoplay muted loop playsinline preload="metadata" src="static/videos/real_block_stack_3.mp4"></video>
+  </div>
+  <h3>Bracket Flip</h3>
+  <div class="grid3">
+    <video autoplay muted loop playsinline preload="metadata" src="static/videos/real_bracket_flip_1.mp4"></video>
+    <video autoplay muted loop playsinline preload="metadata" src="static/videos/real_bracket_flip_2.mp4"></video>
+    <video autoplay muted loop playsinline preload="metadata" src="static/videos/real_bracket_flip_3.mp4"></video>
+  </div>
+</section>
+
+<section>
+  <h2>BibTeX</h2>
+  <pre><span class="todo">[TODO: BibTeX entry]</span></pre>
+</section>
+
+
+</div>
+</body>
+</html>
